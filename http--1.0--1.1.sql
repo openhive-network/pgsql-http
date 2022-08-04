@@ -31,36 +31,43 @@ CREATE TYPE http_request AS (
 
 ALTER TYPE http_response ALTER ATTRIBUTE headers TYPE http_header[];
 
-CREATE OR REPLACE FUNCTION http_header (field VARCHAR, value VARCHAR) 
+DROP FUNCTION IF EXISTS http_header (field VARCHAR, value VARCHAR) ;
+CREATE OR REPLACE FUNCTION http_header (field VARCHAR, value VARCHAR)
     RETURNS http_header
-    AS $$ SELECT $1, $2 $$ 
+    AS $$ SELECT $1, $2 $$
     LANGUAGE 'sql';
 
+DROP FUNCTION IF EXISTS http(request http_request);
 CREATE OR REPLACE FUNCTION http(request http_request)
     RETURNS http_response
     AS 'MODULE_PATHNAME', 'http_request'
     LANGUAGE 'c';
 
+DROP FUNCTION IF EXISTS http_get(uri VARCHAR);
 CREATE OR REPLACE FUNCTION http_get(uri VARCHAR)
   	RETURNS http_response
   	AS $$ SELECT @extschema@.http(('GET', $1, NULL, NULL, NULL)::http_request) $$
     LANGUAGE 'sql';
 
+DROP FUNCTION IF EXISTS http_post(uri VARCHAR, content VARCHAR, content_type VARCHAR);
 CREATE OR REPLACE FUNCTION http_post(uri VARCHAR, content VARCHAR, content_type VARCHAR)
   	RETURNS http_response
   	AS $$ SELECT @extschema@.http(('POST', $1, NULL, $3, $2)::http_request) $$
     LANGUAGE 'sql';
 
+DROP FUNCTION IF EXISTS http_put(uri VARCHAR, content VARCHAR, content_type VARCHAR);
 CREATE OR REPLACE FUNCTION http_put(uri VARCHAR, content VARCHAR, content_type VARCHAR)
     RETURNS http_response
     AS $$ SELECT @extschema@.http(('PUT', $1, NULL, $3, $2)::http_request) $$
     LANGUAGE 'sql';
 
+DROP FUNCTION IF EXISTS http_delete(uri VARCHAR);
 CREATE OR REPLACE FUNCTION http_delete(uri VARCHAR)
 	RETURNS http_response
 	AS $$ SELECT @extschema@.http(('DELETE', $1, NULL, NULL, NULL)::http_request) $$
     LANGUAGE 'sql';
 
+DROP FUNCTION IF EXISTS urlencode(string VARCHAR);
 CREATE OR REPLACE FUNCTION urlencode(string VARCHAR)
 	RETURNS TEXT
 	AS 'MODULE_PATHNAME'
